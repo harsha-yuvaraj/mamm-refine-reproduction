@@ -87,7 +87,7 @@ Round 1:  each reads the other's vote and reason, may switch
 - The debate only happens on examples where the agents pick different candidates.
 - **Who votes:** the same agents that wrote the candidates. Each is shown the document and the candidates and answers with a number plus a reason. No outside tool or human is involved. If both candidates are identical, that text is used with no vote. (These two details come from the authors' code, not the paper.)
 
-**Result:** RERANK beat GENERATE. GENERATE was only tested step by step; the final recipe uses RERANK.
+**Result:** RERANK did as well as or better than GENERATE, and it is cheaper. For REFINE, GENERATE was 0.3 points higher, which is not a significant difference. GENERATE was only tested step by step; the final recipe uses RERANK.
 
 ---
 
