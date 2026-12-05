@@ -6,6 +6,7 @@ Same output format as the LLM DETECT files.
 """
 import argparse
 import copy
+import os
 
 import nltk
 
@@ -18,6 +19,8 @@ def load_scorer(cache_dir="ckpts"):
             nltk.download(pkg, quiet=True)
         except Exception:
             pass
+    # MiniCheck's own makedirs fails if two runs start at once
+    os.makedirs(cache_dir, exist_ok=True)
     from minicheck.minicheck import MiniCheck
     return MiniCheck(model_name="flan-t5-large", cache_dir=cache_dir)
 
