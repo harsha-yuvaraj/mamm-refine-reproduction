@@ -1,0 +1,13 @@
+# GPU runs (Kaggle T4). Versions will be pinned to the Kaggle image after the test run.
+torch
+transformers
+accelerate
+bitsandbytes
+kagglehub
+tqdm
+numpy
+nltk
+# MiniCheck, installed without its dependencies:
+#   pip install --no-deps "minicheck @ git+https://github.com/Liyan06/MiniCheck.git@main"
+# src/evaluate.py (CPU) needs only matplotlib, for the plot
+matplotlib
