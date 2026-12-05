@@ -135,8 +135,9 @@ class LocalModel:
     def __init__(self, name, cache_file=None, max_new_tokens=1000, device=None):
         """device: None for all visible GPUs, or a GPU index"""
         import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, set_seed
 
+        set_seed(0)  # same samples on a rerun
         self.torch = torch
         self.name = name
         path = model_path(name)
