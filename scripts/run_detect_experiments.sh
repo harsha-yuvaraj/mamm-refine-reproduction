@@ -10,7 +10,7 @@ LIM=""; ROUNDS=10
 if [ -n "$LIMIT" ]; then LIM="--limit $LIMIT"; ROUNDS=2; fi
 
 DATA=data/tofueval/$DS.json
-VAN=data/debate_output_$DS       # phase 1 Qwen and Gemma runs, file 1 is round 0
+VAN=data/debate_output_$DS       # notebooks 1 and 2: Qwen and Gemma alone and their debate, file 1 is round 0
 OUT=${OUT_ROOT:-outputs}/$DS     # test runs use OUT_ROOT=outputs_test
 mkdir -p "$OUT"
 

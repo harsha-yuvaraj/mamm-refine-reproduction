@@ -7,7 +7,7 @@ sentences agree, or after --rounds.
 One model per run:
   same-model debate (2xQwen, 2xGemma):  --model gemma --a s1.json --b s2.json --sample
   X2, LLM vs fixed MiniCheck:           --model gemma --a gemma.json --b minicheck.json --fixed_b
-The Qwen + Gemma debate was run with "phase 1/mamm-debate.ipynb".
+The Qwen + Gemma debate was run with notebooks/2_qwen_gemma_debate.ipynb.
 
 Writes {out_prefix}_a_r{i}.json and {out_prefix}_b_r{i}.json for each round i.
 """

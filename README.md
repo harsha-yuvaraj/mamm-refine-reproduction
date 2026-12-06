@@ -16,7 +16,7 @@ Our code adapts the authors' code and prompts ([meetdavidwan/mammrefine](https:/
 | Path | Contents |
 |---|---|
 | `data/tofueval/` | TofuEval test sets (MediaSum 324 sentences, MeetingBank 328), from the authors' repo (MIT license) |
-| `data/debate_output_*/` | Phase 1 runs: Qwen and Gemma alone (file 1) and their debate rounds (files 2 to 11) |
+| `data/debate_output_*/` | Notebooks 1 and 2: Qwen and Gemma alone (file 1) and their debate rounds (files 2 to 11) |
 | `src/common.py` | Authors' prompts, 4-bit model loader with a disk cache, parsing |
 | `src/detect.py` | One model labels each summary sentence (greedy, or n samples) |
 | `src/detect_debate.py` | Two-agent debate (same-model debates and X2) |
@@ -25,9 +25,8 @@ Our code adapts the authors' code and prompts ([meetdavidwan/mammrefine](https:/
 | `src/score_summaries.py` | MiniCheck (and AlignScore) scores of refined summaries |
 | `src/evaluate.py` | All tables (DETECT and Table 4), confidence intervals and the per-round plot (CPU) |
 | `scripts/run_detect_experiments.sh` | All new DETECT runs for one dataset |
-| `notebooks/` | Kaggle notebooks that run the scripts |
-| `phase 1/` | Phase 1 notebooks (single models and the Qwen + Gemma debate) |
-| `outputs/` | Raw outputs of the new runs, refined summaries, their MiniCheck scores and run logs |
+| `notebooks/` | The 4 Kaggle notebooks that ran all experiments, numbered in run order |
+| `outputs/` | Outputs of notebooks 3 and 4: DETECT runs, refined summaries, their MiniCheck scores and run logs |
 | `results/` | Tables and figures made by `src/evaluate.py` |
 
 ## Reproduce the tables (CPU, about 1 minute)
@@ -43,19 +42,51 @@ This writes `results/detect_results.md`, `results/detect_metrics.json` and `resu
 
 ## Rerun the experiments (GPU)
 
-We used Kaggle with **GPU T4 x2** and Internet on. Attach two models to the notebook: Qwen 3
-(Transformers, `8b`) and Gemma 4 (Transformers, `gemma-4-12b-it`).
+All experiments ran on Kaggle with two T4 GPUs. Each notebook clones this repo and reads its
+inputs from it, so the notebooks can also be run on their own.
 
-1. **DETECT experiments (Table 1, X1, X2):** run `notebooks/kaggle_detect_experiments.ipynb`.
-   Set `TEST = True` for a 20-minute check on 2 documents, or `TEST = False` for the full run (about 4 hours).
-2. **End-to-end (Table 4) and Ministral (X1):** run `notebooks/kaggle_table4_ministral.ipynb`.
-   It refines all summaries with Gemma alone and with Qwen + Gemma, scores them with MiniCheck,
-   then runs Ministral 3 8B alone (downloaded from Hugging Face, 17 GB).
-   Set `TEST = True` for a 25-minute check, or `TEST = False` for the full run (about 4 hours).
-   Refine and Ministral are skipped when their outputs are already in `outputs/`, so with the
-   committed outputs a full rerun (`TEST = False`) only redoes the MiniCheck scores.
+**Kaggle setup (for each notebook):**
 
-On another machine with a GPU, the same steps run from the repo root:
+1. On Kaggle, click *Create → New Notebook*, then *File → Import Notebook* and upload the `.ipynb` file from `notebooks/`.
+2. In the right panel, set *Accelerator* to **GPU T4 x2** and turn **Internet on** (Kaggle asks for phone verification once).
+3. Click *Add Input → Models* and add **Qwen 3** (Transformers, `8b`, version 1) and **Gemma 4** (Transformers, `gemma-4-12b-it`, version 2).
+
+**Run in this order:**
+
+| # | Notebook | What it runs | Time (T4 x2) | Output |
+|---|---|---|---|---|
+| 1 | `1_single_models.ipynb` | Qwen and Gemma alone label every sentence (Table 1). Click *Run All*. | ~4 h | `{dataset}_detect_{qwen,gemma}1.json`, same as in `data/debate_output_{dataset}/` |
+| 2 | `2_qwen_gemma_debate.ipynb` | Qwen + Gemma debate, up to 10 rounds (Table 1). Set `DATASET`, *Run All*, repeat for the other dataset. | | `{dataset}_detect_{qwen,gemma}{1..11}.json`, same as in `data/debate_output_{dataset}/` |
+| 3 | `3_detect_experiments.ipynb` | MiniCheck, 2xQwen and 2xGemma debates, self-consistency (Table 1, X1), LLM vs MiniCheck debates (X2) | ~4 h | `outputs.zip`, unzip into the repo root |
+| 4 | `4_table4_ministral.ipynb` | Refine with Gemma alone and with Qwen + Gemma, MiniCheck scores (Table 4), Ministral 3 8B alone (X1) | ~4 h | `outputs_table4_ministral.zip`, unzip into the repo root |
+
+Then rebuild the tables with `python src/evaluate.py`.
+
+- Notebooks 3 and 4 have a quick check: keep `TEST = True` and click *Run All* (about 20 to 25 min,
+  a few documents, results in `outputs_test/`). For the full run, set `TEST = False` and use
+  *Save Version → Save & Run All (Commit)*, then download the zip from the version's *Output* tab.
+- Notebook 4 skips refine and Ministral when their outputs are already in `outputs/`. With the
+  committed outputs, a full run only redoes the MiniCheck scores. To redo everything, delete
+  `outputs/*/*_refine.json` and `outputs/*/*_detect_ministral.json` in the clone first.
+- Decoding is greedy (sampled runs use a fixed seed), so a rerun on the same setup should give the
+  same labels. Different GPUs or library versions can still change a few answers.
+
+### Where each result comes from
+
+| Result | Notebook | Files |
+|---|---|---|
+| Table 1: Qwen alone, Gemma alone; X1: voting without discussion | 1 | `data/debate_output_{dataset}/*_detect_{qwen,gemma}1.json` |
+| Table 1: Qwen + Gemma debate; X1: answer changes during debate | 2 | `data/debate_output_{dataset}/*_detect_{qwen,gemma}{2..11}.json` |
+| Table 1: MiniCheck, 2xQwen, 2xGemma | 3 | `outputs/{dataset}/*_detect_minicheck.json`, `*_2x{qwen,gemma}_*.json` |
+| X1: self-consistency | 3 | `outputs/{dataset}/*_detect_{qwen,gemma}_s{1,2,3}.json` |
+| X1: Ministral alone, 3-model vote | 4 | `outputs/{dataset}/*_detect_ministral.json` |
+| X2: LLM vs MiniCheck debate | 3 | `outputs/{dataset}/*_x2{qwen,gemma}_*.json` |
+| Table 4 | 4 | `outputs/{dataset}/*_refine.json`, `*_e2e_scores.json` |
+| All tables, intervals, plot | `src/evaluate.py` | `results/` |
+
+### Without Kaggle
+
+Notebooks 1 and 2 are Kaggle only. The steps of notebooks 3 and 4 run on any machine with a GPU, from the repo root:
 
 ```bash
 pip install -r requirements.txt
