@@ -27,7 +27,7 @@ Our code adapts the authors' code and prompts ([meetdavidwan/mammrefine](https:/
 | `scripts/run_detect_experiments.sh` | All new DETECT runs for one dataset |
 | `notebooks/` | Kaggle notebooks that run the scripts |
 | `phase 1/` | Phase 1 notebooks (single models and the Qwen + Gemma debate) |
-| `outputs/` | Raw outputs of the new runs |
+| `outputs/` | Raw outputs of the new runs, refined summaries, their MiniCheck scores and run logs |
 | `results/` | Tables and figures made by `src/evaluate.py` |
 
 ## Reproduce the tables (CPU, about 1 minute)
@@ -80,7 +80,57 @@ python src/evaluate.py
 
 ## Results
 
-TBD
+Main numbers below. The full tables (95% bootstrap intervals, vote rules, flips during debate,
+BACC per round) are in [`results/detect_results.md`](results/detect_results.md).
+
+**DETECT (Table 1).** Balanced accuracy (BACC) of sentence-level labels. The paper columns are
+GPT-4o for our Qwen rows and Claude for our Gemma rows.
+
+| System | MediaSum | Paper | MeetingBank | Paper |
+|---|---|---|---|---|
+| MiniCheck-Flan-T5-L | 72.8 | 72.8 | 69.8 | 69.8 |
+| Qwen3-8B alone (paper: GPT-4o) | 64.9 | 72.1 | 64.4 | 76.5 |
+| Gemma 4 12B alone (paper: Claude) | 73.9 | 72.7 | 71.5 | 77.7 |
+| 2xQwen debate | 64.9 | 72.5 | 65.1 | 75.5 |
+| 2xGemma debate | 77.4 | 72.5 | 72.5 | 76.1 |
+| Qwen + Gemma debate (Qwen final) | 73.9 | 74.3 | 71.5 | 80.2 |
+| Qwen + Gemma debate (Gemma final) | 74.8 | | 70.6 | |
+
+**Extensions.** LLM calls per sentence are given as MediaSum / MeetingBank.
+
+| System | LLM calls / sentence | MediaSum | MeetingBank |
+|---|---|---|---|
+| Qwen + Gemma debate (Gemma final) | 2.7 / 2.5 | 74.8 | 70.6 |
+| X1: either model flags (Qwen, Gemma), no discussion | 2 | 75.6 | 71.1 |
+| X1: Gemma self-consistency (3 samples, majority) | 3 | 74.1 | 72.5 |
+| X1: Ministral 3 8B alone | 1 | 68.0 | 65.8 |
+| X1: 3-model majority vote (Qwen, Gemma, Ministral) | 3 | 68.0 | 67.9 |
+| X2: Gemma debates MiniCheck (Gemma final) | 2.7 / 2.3 | 74.5 | 71.5 |
+| X2: Gemma or MiniCheck flags, no discussion | 1 | 75.9 | 73.0 |
+
+**End-to-end refinement (Table 4).** MiniCheck score (x100) of the final summaries.
+
+| System | MediaSum (120) | MeetingBank (119) |
+|---|---|---|
+| Original summary | 72.3 | 79.1 |
+| Gemma alone (detect, critique, refine) | 78.5 | 84.6 |
+| MAMM-Refine (Qwen + Gemma) | 76.9 | 83.5 |
+| MAMM − Gemma alone (95% CI) | −1.5 [−4.1, +0.7] | −1.0 [−3.2, +0.7] |
+
+Takeaways:
+
+- MiniCheck matches the paper exactly, so the data and the BACC computation are set up the same way.
+- Gemma 4 12B matches the paper's API models on MediaSum but is about 6 points lower on MeetingBank.
+  Qwen3-8B is 7 to 12 points lower.
+- In the Qwen + Gemma debate, Qwen moves toward Gemma's answers (MediaSum 64.9 to 73.9), but the
+  result is within 1 point of Gemma alone on both datasets.
+- **X1:** flagging a sentence when either model flags it, with no discussion, is as good as the
+  debate (paired difference −0.8 and −0.5, both intervals include 0).
+- **X2:** debating MiniCheck barely changes Gemma (+0.6 and +0.0). Simply combining their flags gives
+  our best results without debate at one LLM call per sentence.
+- **Table 4:** both systems raise the MiniCheck score by 4 to 6 points. Unlike the paper, MAMM-Refine
+  is not better than Gemma alone (the interval includes 0).
+- One MeetingBank summary is empty in TofuEval and is skipped in Table 4.
 
 ## Changes from the authors' code
 
@@ -90,3 +140,6 @@ TBD
 - `critique_debate_initial.py` in the authors' repo fills a prompt without `agent_answers` and
   crashes. We use the matching `*_INITIAL_PROMPT`.
 - The authors' repo has no evaluation code. BACC, bootstrap intervals and vote baselines are ours.
+- In RERANK (Table 4), a tie that remains after the debate rounds goes to Gemma, the stronger detector.
+- A few rewrites (6 of 141) start with the prompt's header line ("Summary of the above document
+  on topic ...:"). The header is removed before scoring and in `refine_pipeline.py`.
