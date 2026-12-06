@@ -16,7 +16,7 @@ from common import VERIFICATION_PROMPT, LocalModel, load_json, parse_verificatio
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True, help="qwen, gemma, or a local model directory")
+    ap.add_argument("--model", required=True, help="qwen, gemma, ministral, or a local model directory")
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--sample", type=int, default=0, help="number of sampled answers (0 = greedy)")

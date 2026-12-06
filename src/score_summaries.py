@@ -3,7 +3,7 @@ AlignScore-large if installed.
 
 A summary's score is the mean support probability over its sentences, x100. Reported as the
 mean over all documents and over the documents a system changed.
-    python src/score_summaries.py --refined outputs/mediasum/mediasum_refine.json --out results/mediasum_e2e_scores.json
+    python src/score_summaries.py --refined outputs/mediasum/mediasum_refine.json --out outputs/mediasum/mediasum_e2e_scores.json
 """
 import argparse
 import json

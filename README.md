@@ -48,7 +48,10 @@ We used Kaggle with **GPU T4 x2** and Internet on. Attach two models to the note
 
 1. **DETECT experiments (Table 1, X1, X2):** run `notebooks/kaggle_detect_experiments.ipynb`.
    Set `TEST = True` for a 20-minute check on 2 documents, or `TEST = False` for the full run (about 4 hours).
-2. **End-to-end (Table 4):** TBD
+2. **End-to-end (Table 4) and Ministral (X1):** run `notebooks/kaggle_table4_ministral.ipynb`.
+   It refines all summaries with Gemma alone and with Qwen + Gemma, scores them with MiniCheck,
+   then runs Ministral 3 8B alone (downloaded from Hugging Face, 17 GB).
+   Set `TEST = True` for a 25-minute check, or `TEST = False` for the full run (about 4 hours).
 
 On another machine with a GPU, the same steps run from the repo root:
 
@@ -57,6 +60,16 @@ pip install -r requirements.txt
 pip install --no-deps "minicheck @ git+https://github.com/Liyan06/MiniCheck.git@main"
 CUDA_VISIBLE_DEVICES=0 bash scripts/run_detect_experiments.sh mediasum
 CUDA_VISIBLE_DEVICES=1 bash scripts/run_detect_experiments.sh meetingbank
+# Table 4 for one dataset (needs 2 GPUs), then its MiniCheck scores
+python src/refine_pipeline.py --data data/tofueval/mediasum.json \
+  --detect_single data/debate_output_mediasum/mediasum_detect_gemma1.json \
+  --detect_mamm data/debate_output_mediasum/mediasum_detect_gemma11.json \
+  --out outputs/mediasum/mediasum_refine.json
+python src/score_summaries.py --refined outputs/mediasum/mediasum_refine.json \
+  --out outputs/mediasum/mediasum_e2e_scores.json --no_alignscore
+# Ministral alone
+python src/detect.py --model ministral --data data/tofueval/mediasum.json \
+  --out outputs/mediasum/mediasum_detect_ministral.json
 python src/evaluate.py
 ```
 

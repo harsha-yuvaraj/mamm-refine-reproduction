@@ -108,6 +108,10 @@ MODEL_HANDLES = {
     "qwen": "qwen-lm/qwen-3/transformers/8b",
     "gemma": "google/gemma-4/transformers/gemma-4-12b-it",
 }
+# Hugging Face repos, for models not on Kaggle (no login needed)
+HF_REPOS = {
+    "ministral": "mistralai/Ministral-3-8B-Instruct-2512-BF16",
+}
 
 # Only for self-consistency and same-model debates. Everything else is greedy.
 # top_k comes from each model's own generation config.
@@ -115,9 +119,14 @@ SAMPLE_KW = dict(temperature=0.7, top_p=0.95)
 
 
 def model_path(name):
-    """A local directory, a model attached to the Kaggle notebook, or a kagglehub download."""
+    """A local directory, a Hugging Face download, a model attached to the Kaggle notebook,
+    or a kagglehub download."""
     if os.path.isdir(name):
         return name
+    if name in HF_REPOS:
+        from huggingface_hub import snapshot_download
+        # skip consolidated.safetensors, a second 18 GB copy of the weights
+        return snapshot_download(HF_REPOS[name], allow_patterns=["*.json", "*.jinja", "model-*.safetensors"])
     handle = MODEL_HANDLES.get(name, name)
     import glob
     owner, model, framework, variation = handle.split("/")
@@ -147,9 +156,14 @@ class LocalModel:
         self.tokenizer = AutoTokenizer.from_pretrained(path, trust_remote_code=True)
         if self.tokenizer.pad_token is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token
-        self.model = AutoModelForCausalLM.from_pretrained(
-            path, quantization_config=quant, trust_remote_code=True,
-            device_map="auto" if device is None else {"": device})
+        kw = dict(quantization_config=quant, trust_remote_code=True,
+                  device_map="auto" if device is None else {"": device})
+        try:
+            self.model = AutoModelForCausalLM.from_pretrained(path, **kw)
+        except ValueError:
+            # Ministral 3 is an image-text model with no causal LM class, used here with text only
+            from transformers import AutoModelForImageTextToText
+            self.model = AutoModelForImageTextToText.from_pretrained(path, **kw)
         self.model.eval()
         self.max_new_tokens = max_new_tokens
         self.cache = DiskCache(cache_file)
