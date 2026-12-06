@@ -27,7 +27,7 @@ from tqdm import tqdm
 
 from common import (CRITIQUE_DEBATE_INITIAL_PROMPT, CRITIQUE_DEBATE_PROMPT, CRITIQUE_PROMPT,
                     REFINEMENT_DEBATE_INITIAL_PROMPT, REFINEMENT_DEBATE_PROMPT, REFINEMENT_PROMPT,
-                    LocalModel, load_json, parse_choice, save_json, sentences)
+                    LocalModel, clean_summary, load_json, parse_choice, save_json, sentences)
 
 
 def flagged(item):
@@ -45,7 +45,7 @@ def refine(model, item, feedbacks):
     feedback = "\n".join(f"{i}. {f}" for i, f in enumerate(feedbacks, 1))
     prompt = REFINEMENT_PROMPT.format(topic=item.get("topic", "Unknown"), document=item["document"],
                                       summary=item["summary"], feedback=feedback)
-    out = model.run(prompt)[0].strip()
+    out = clean_summary(model.run(prompt)[0])
     return out or item["summary"]
 
 

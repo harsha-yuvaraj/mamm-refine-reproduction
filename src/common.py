@@ -281,6 +281,18 @@ def parse_choice(response):
     return None
 
 
+def clean_summary(text):
+    """Drops a header line the model copied from the prompt, such as
+    "Summary of the above document on topic 'X':", and keeps the summary below it."""
+    text = (text or "").strip()
+    first, _, rest = text.partition("\n")
+    head = first.strip().strip("*#").strip()
+    if rest.strip() and head.endswith(":") and len(head) < 150 and \
+            re.search(r"summary|refine|revis|edit|response|here is", head, re.I):
+        return rest.strip()
+    return text
+
+
 def format_agent_answers(verifications):
     """Authors' format for the other agents' answers in the debate prompt"""
     lines = []

@@ -1,0 +1,40 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/560 [00:00<?, ?it/s]Loading weights:  27%|██▋       | 152/560 [00:00<00:00, 1380.00it/s]Loading weights:  52%|█████▏    | 290/560 [00:00<00:00, 694.16it/s] Loading weights:  67%|██████▋   | 377/560 [00:00<00:00, 549.89it/s]Loading weights:  79%|███████▉  | 442/560 [00:00<00:00, 459.86it/s]Loading weights:  88%|████████▊ | 494/560 [00:00<00:00, 411.89it/s]Loading weights:  96%|█████████▋| 539/560 [00:01<00:00, 412.35it/s]Loading weights: 100%|██████████| 560/560 [00:01<00:00, 396.26it/s]
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+Traceback (most recent call last):
+  File "/kaggle/working/mamm-refine-reproduction/src/score_summaries.py", line 82, in <module>
+    main()
+    ~~~~^^
+  File "/kaggle/working/mamm-refine-reproduction/src/score_summaries.py", line 62, in main
+    metrics = {"minicheck": score_all(lambda d, c: scorer.score(docs=d, claims=c)[1], items, systems)}
+                            ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/kaggle/working/mamm-refine-reproduction/src/score_summaries.py", line 27, in score_all
+    for sent in split(it["refined"][s]):
+                ~~~~~^^^^^^^^^^^^^^^^^^
+  File "/kaggle/working/mamm-refine-reproduction/src/score_summaries.py", line 19, in split
+    return [s for s in nltk.sent_tokenize(summary) if s.strip()] or [summary]
+                       ~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/nltk/tokenize/__init__.py", line 120, in sent_tokenize
+    return tokenizer.tokenize(text)
+           ~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/nltk/tokenize/punkt.py", line 1280, in tokenize
+    return list(self.sentences_from_text(text, realign_boundaries))
+                ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/nltk/tokenize/punkt.py", line 1340, in sentences_from_text
+    return [text[s:e] for s, e in self.span_tokenize(text, realign_boundaries)]
+                                  ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/nltk/tokenize/punkt.py", line 1328, in span_tokenize
+    for sentence in slices:
+                    ^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/nltk/tokenize/punkt.py", line 1457, in _realign_boundaries
+    for sentence1, sentence2 in _pair_iter(slices):
+                                ~~~~~~~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/nltk/tokenize/punkt.py", line 321, in _pair_iter
+    prev = next(iterator)
+  File "/usr/local/lib/python3.13/dist-packages/nltk/tokenize/punkt.py", line 1429, in _slices_from_text
+    for match, context in self._match_potential_end_contexts(text):
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/nltk/tokenize/punkt.py", line 1394, in _match_potential_end_contexts
+    for match in self._lang_vars.period_context_re().finditer(text):
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+TypeError: expected string or bytes-like object, got 'NoneType'

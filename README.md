@@ -23,7 +23,7 @@ Our code adapts the authors' code and prompts ([meetdavidwan/mammrefine](https:/
 | `src/minicheck_detect.py` | MiniCheck-Flan-T5-Large as a detector |
 | `src/refine_pipeline.py` | CRITIQUE and REFINE for the small Table 4 run |
 | `src/score_summaries.py` | MiniCheck (and AlignScore) scores of refined summaries |
-| `src/evaluate.py` | All DETECT tables, confidence intervals and the per-round plot (CPU) |
+| `src/evaluate.py` | All tables (DETECT and Table 4), confidence intervals and the per-round plot (CPU) |
 | `scripts/run_detect_experiments.sh` | All new DETECT runs for one dataset |
 | `notebooks/` | Kaggle notebooks that run the scripts |
 | `phase 1/` | Phase 1 notebooks (single models and the Qwen + Gemma debate) |
@@ -52,6 +52,8 @@ We used Kaggle with **GPU T4 x2** and Internet on. Attach two models to the note
    It refines all summaries with Gemma alone and with Qwen + Gemma, scores them with MiniCheck,
    then runs Ministral 3 8B alone (downloaded from Hugging Face, 17 GB).
    Set `TEST = True` for a 25-minute check, or `TEST = False` for the full run (about 4 hours).
+   Refine and Ministral are skipped when their outputs are already in `outputs/`, so with the
+   committed outputs a full rerun (`TEST = False`) only redoes the MiniCheck scores.
 
 On another machine with a GPU, the same steps run from the repo root:
 
