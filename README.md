@@ -54,7 +54,7 @@ Each notebook clones this repo and reads its data from it.
 |---|---|---|---|---|
 | 1 | `1_single_models.ipynb` | Qwen alone and Gemma alone (Table 1) | ~4 h | `{dataset}_detect_{qwen,gemma}1.json` |
 | 2 | `2_qwen_gemma_debate.ipynb` | Qwen + Gemma debate, up to 10 rounds (Table 1). Set `DATASET` and run it once for each dataset | | `{dataset}_detect_{qwen,gemma}{1..11}.json` |
-| 3 | `3_detect_experiments.ipynb` | MiniCheck, 2xQwen and 2xGemma (Table 1), self-consistency (X1) and LLM vs MiniCheck debates (X2) | ~4 h | `outputs.zip` |
+| 3 | `3_detect_experiments.ipynb` | MiniCheck, 2xQwen and 2xGemma (Table 1), self-consistency (X1) and LLM vs MiniCheck debates (X2) | ~8 h | `outputs.zip` |
 | 4 | `4_table4_ministral.ipynb` | Refinement and MiniCheck scores (Table 4), Ministral 3 8B alone (X1) | ~4 h | `outputs_table4_ministral.zip` |
 
 - **Notebooks 1 and 2:** click *Run All*. The outputs are saved in `/kaggle/working/output/`.
